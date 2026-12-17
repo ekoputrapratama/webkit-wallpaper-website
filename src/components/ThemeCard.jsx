@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getProfile, fetchLikeStatus, likeTheme, unlikeTheme, incrementDownload } from "../firebase";
+import { getProfile, fetchLikeStatus, likeTheme, unlikeTheme, incrementDownload } from "../api";
 
 function AuthorAvatar({ uid }) {
   const [photoURL, setPhotoURL] = useState(null);

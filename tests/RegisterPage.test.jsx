@@ -2,10 +2,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
-import { register } from "../src/firebase";
+import { register } from "../src/api";
 import RegisterPage from "../src/components/RegisterPage";
 
-vi.mock("../src/firebase", () => ({
+vi.mock("../src/api", () => ({
   register: vi.fn(),
 }));
 

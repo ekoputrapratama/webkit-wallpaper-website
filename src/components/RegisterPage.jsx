@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { register } from "../firebase";
+import { register } from "../api";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -9,6 +9,7 @@ export default function RegisterPage() {
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [confirmSent, setConfirmSent] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -26,14 +27,38 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      await register(email, password, name);
-      navigate("/");
+      const result = await register(email, password, name);
+      if (result?.needsConfirmation) {
+        setConfirmSent(true);
+      } else {
+        navigate("/");
+      }
     } catch (err) {
       setError(mapAuthError(err.code));
     } finally {
       setLoading(false);
     }
   };
+
+  if (confirmSent) {
+    return (
+      <div className="auth-page">
+        <div className="auth-card">
+          <h1>WebKit Wallpaper</h1>
+          <p className="subtitle">Check your email</p>
+          <p>
+            We sent a confirmation link to <strong>{email}</strong>. Open it to finish
+            creating your account, then sign in.
+          </p>
+          <p className="auth-switch">
+            <Link to="/login" className="link-btn">
+              Back to sign in
+            </Link>
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="auth-page">

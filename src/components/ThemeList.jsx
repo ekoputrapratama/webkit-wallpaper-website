@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { fetchThemes, deleteTheme } from "../firebase";
+import { fetchThemes, deleteTheme } from "../api";
 import ThemeCard from "./ThemeCard";
 
 export default function ThemeList({ user }) {

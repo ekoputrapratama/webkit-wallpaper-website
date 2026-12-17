@@ -1,6 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { logout } from "../firebase";
+import { logout } from "../api";
 
 export default function Navbar() {
   const { user } = useAuth();

@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { submitTheme, getProfile, fetchThemeById, updateTheme } from "../src/firebase";
+import { submitTheme, getProfile, fetchThemeById, updateTheme } from "../src/api";
 import ThemeForm from "../src/components/ThemeForm";
 
-vi.mock("../src/firebase", () => ({
+vi.mock("../src/api", () => ({
   submitTheme: vi.fn(),
   getProfile: vi.fn(),
   fetchThemeById: vi.fn(),

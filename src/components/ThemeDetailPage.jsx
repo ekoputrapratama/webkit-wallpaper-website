@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { fetchThemeById, getProfile, fetchLikeStatus, likeTheme, unlikeTheme, incrementDownload } from "../firebase";
+import { fetchThemeById, getProfile, fetchLikeStatus, likeTheme, unlikeTheme, incrementDownload } from "../api";
 import CommentsSection from "./CommentsSection";
 
 export default function ThemeDetailPage() {

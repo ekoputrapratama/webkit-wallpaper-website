@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { login } from "../firebase";
+import { login } from "../api";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -57,6 +57,16 @@ export default function LoginPage() {
 
           {error && <div className="auth-error">{error}</div>}
 
+          <p className="auth-switch">
+            <Link to="/forgot-password" className="link-btn">
+              Forgot password?
+            </Link>
+          </p>
+          <p className="hint">
+            Had an account before we moved to our new server? Use "Forgot password?" once
+            to set a new password.
+          </p>
+
           <button type="submit" disabled={loading}>
             {loading ? "Signing in..." : "Sign In"}
           </button>
@@ -76,6 +86,7 @@ export default function LoginPage() {
 function mapAuthError(code) {
   const map = {
     "auth/invalid-credential": "Invalid email or password.",
+    "auth/email-not-confirmed": "Please confirm your email first. Check your inbox for the link.",
     "auth/user-not-found": "No account found with this email.",
     "auth/wrong-password": "Incorrect password.",
     "auth/invalid-email": "Invalid email address.",

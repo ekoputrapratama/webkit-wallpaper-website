@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { fetchComments, addComment, getProfile } from "../firebase";
+import { fetchComments, addComment, getProfile } from "../api";
 
 export default function CommentsSection({ themeId, user }) {
   const [comments, setComments] = useState([]);
@@ -35,7 +35,7 @@ export default function CommentsSection({ themeId, user }) {
           author: profile?.displayName || user.displayName || user.email,
           text: text.trim(),
           avatarURL: profile?.photoURL || "",
-          created_at: new Date(),
+          created_at: new Date().toISOString(),
         },
       ]);
       setText("");
@@ -70,9 +70,7 @@ export default function CommentsSection({ themeId, user }) {
               <div className="comment-header">
                 <span className="comment-author">{comment.author}</span>
                 <span className="comment-date">
-                  {comment.created_at?.toDate
-                    ? comment.created_at.toDate().toLocaleDateString()
-                    : new Date().toLocaleDateString()}
+                  {new Date(comment.created_at || Date.now()).toLocaleDateString()}
                 </span>
               </div>
               <p className="comment-text">{comment.text}</p>

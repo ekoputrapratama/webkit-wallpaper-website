@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { fetchPopularAuthors } from "../firebase";
+import { fetchPopularAuthors } from "../api";
 
 export default function PopularAuthors() {
   const [authors, setAuthors] = useState([]);

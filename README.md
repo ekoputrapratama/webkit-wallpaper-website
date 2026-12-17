@@ -17,19 +17,24 @@ A community hub for uploading, browsing, downloading, and rating themes for [**w
 
 ## Tech Stack
 
-| Layer    | Technology                                   |
-| -------- | -------------------------------------------- |
-| Frontend | React 18 + Vite                              |
-| Backend  | Firebase (Auth, Firestore, Storage, Hosting) |
-| Testing  | Vitest + React Testing Library               |
-| CI/CD    | GitHub Actions                               |
+| Layer    | Technology                                          |
+| -------- | --------------------------------------------------- |
+| Frontend | React 18 + Vite                                     |
+| Backend  | Supabase (Auth, Postgres, Storage)                  |
+| Hosting  | Vercel                                              |
+| Testing  | Vitest + React Testing Library                      |
+| CI       | GitHub Actions (tests); Vercel deploys from GitHub  |
+
+The same Supabase project also serves
+[WebWallpaper Theme Studio](https://github.com/ekoputrapratama/webwallpaper-theme-studio),
+which publishes themes into it.
 
 ## Getting Started
 
 ### Prerequisites
 
 - Node.js 22.12+ (Node 24 recommended; required by Vitest 5)
-- A Firebase project with email/password **Authentication**, a **Firestore** database, **Storage**, and **Hosting**
+- A Supabase project with the migrations in `supabase/migrations/` applied
 
 ### 1. Install dependencies
 
@@ -39,20 +44,16 @@ npm install
 
 ### 2. Configure environment variables
 
-Copy the Firebase web-app configuration into a `.env` file at the project root:
+Copy `.env.example` to `.env` and fill in the values from the Supabase
+dashboard (Project Settings > API Keys):
 
 ```env
-VITE_FIREBASE_API_KEY=your-api-key
-VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your-project-id
-VITE_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
-VITE_FIREBASE_APP_ID=your-app-id
-VITE_FIRESTORE_DATABASE_ID=your-database-id
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 VITE_GOOGLE_ANALYTICS_ID=G-XXXXXXXXXX
 ```
 
-`VITE_GOOGLE_ANALYTICS_ID` is optional — Google Analytics (gtag.js) is loaded only when it's set. Set it in your `.env` for local development.
+`VITE_GOOGLE_ANALYTICS_ID` is optional — Google Analytics (gtag.js) is loaded only when it's set.
 
 ### 3. Run the dev server
 
@@ -70,43 +71,38 @@ npm run preview
 
 ## Testing
 
-Tests live in the `tests/` folder and cover login, registration, theme submission/updating, and the Firestore like/download logic (Firebase is mocked).
+Tests live in the `tests/` folder and cover login, registration, theme submission/updating, and the like/download logic (Supabase is mocked).
 
 ```sh
 npm test        # run once
 npm run test:watch   # watch mode
 ```
 
-## Deploying to Firebase
+## Database and storage
 
-Make sure the Firebase CLI is authenticated and the target alias is configured:
+`supabase/migrations/` holds the whole schema: tables, row-level security
+policies, the like counter trigger, the download counter function and the
+storage buckets. Apply it with the Supabase CLI (`supabase link` then
+`supabase db push`) or paste the files, in order, into the SQL editor.
 
-```sh
-npx firebase deploy --only hosting:prod --project <project-id>
-```
+What the policies allow:
 
-## CI/CD
+- Themes, profiles, likes and comments are publicly readable
+- Only a theme's owner can edit or delete it; nobody can set its download or like counts directly
+- Anyone can add one download through `increment_theme_downloads`
+- Users can only change their own profile, likes and comments
+- Files go to the public `themes` and `avatars` buckets, each user only into their own folder
 
-The workflow in `.github/workflows/ci.yml` runs the test suite on every push/PR to `main` and deploys to Firebase Hosting on pushes to `main`. The following repository secrets must be configured:
+## Deploying
 
-- `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIRESTORE_DATABASE_ID`
-- `VITE_GOOGLE_ANALYTICS_ID` — optional, enables Google Analytics in the deployed site
-- `FIREBASE_TOKEN` — generate one with `npx firebase login:ci`
+The site is hosted on Vercel. With the repository connected to a Vercel
+project, every push to `main` deploys to production and other branches get
+preview URLs. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and,
+optionally, `VITE_GOOGLE_ANALYTICS_ID` in the Vercel project settings.
+`vercel.json` sends every route to `index.html` so client-side routes work.
 
-## Security Rules
-
-Sensible Firestore security rules are included in `firestore.rules`:
-
-- Wallpapers are publicly readable; only their owner can edit/delete them
-- Any authenticated user can increment the download counter (nothing else)
-- Users can only create/update their own profile document
-- Likes and comments are owner-only for writes, public for reads
-
-Deploy the rules with:
-
-```sh
-npx firebase deploy --only firestore:rules --project <project-id>
-```
+Moving an existing Firebase install over is described in
+[docs/MIGRATING_FROM_FIREBASE.md](docs/MIGRATING_FROM_FIREBASE.md).
 
 ## Creating a Theme
 

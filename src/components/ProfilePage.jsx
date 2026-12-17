@@ -6,7 +6,7 @@ import {
   uploadAvatar,
   updateAuthProfile,
   updateAuthEmail,
-} from "../firebase";
+} from "../api";
 
 export default function ProfilePage() {
   const { user } = useAuth();
@@ -80,10 +80,11 @@ export default function ProfilePage() {
     setStatus(null);
     try {
       await updateAuthEmail(newEmail, currentPassword);
-      await saveProfile(user.uid, { email: newEmail });
-      setEmail(newEmail);
       setCurrentPassword("");
-      setStatus({ ok: true, msg: "Email updated." });
+      setStatus({
+        ok: true,
+        msg: "Check your inbox: open the confirmation link we sent to finish changing your email.",
+      });
     } catch (err) {
       setStatus({ ok: false, msg: err.message });
     } finally {

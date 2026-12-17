@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { submitTheme, updateTheme, getProfile, fetchThemeById } from "../firebase";
+import { submitTheme, updateTheme, getProfile, fetchThemeById } from "../api";
 import { CrafyImageCompressJS } from "../vendor/CrafyImageCompressJS";
 
 const GIF_WORKER_URL = `${import.meta.env.BASE_URL}gif.worker.js`;

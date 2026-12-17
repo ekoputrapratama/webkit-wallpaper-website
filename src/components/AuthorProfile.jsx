@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { getProfile, fetchThemesByUser } from "../firebase";
+import { getProfile, fetchThemesByUser } from "../api";
 
 export default function AuthorProfile() {
   const { uid } = useParams();
@@ -11,10 +11,9 @@ export default function AuthorProfile() {
   useEffect(() => {
     async function load() {
       setLoading(true);
-      const [p, t] = await Promise.all([
-        getProfile(uid),
-        fetchThemesByUser(uid),
-      ]);
+      // The URL may hold an old Firebase uid; getProfile resolves it to the profile.
+      const p = await getProfile(uid);
+      const t = p ? await fetchThemesByUser(p.id) : [];
       setProfile(p);
       setThemes(t);
       setLoading(false);

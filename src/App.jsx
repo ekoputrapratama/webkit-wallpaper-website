@@ -12,6 +12,8 @@ import ProfilePage from "./components/ProfilePage";
 import AuthorProfile from "./components/AuthorProfile";
 import LoginPage from "./components/LoginPage";
 import RegisterPage from "./components/RegisterPage";
+import ForgotPasswordPage from "./components/ForgotPasswordPage";
+import ResetPasswordPage from "./components/ResetPasswordPage";
 
 function NotificationBanner() {
   const [visible, setVisible] = React.useState(
@@ -77,6 +79,8 @@ export default function App() {
           <Route path="/author/:uid" element={<AuthorProfile />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route
             path="/submit"
             element={

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { fetchThemes } from "../firebase";
+import { fetchThemes } from "../api";
 import { useAuth } from "../context/AuthContext";
 import ThemeCard from "./ThemeCard";
 import PopularAuthors from "./PopularAuthors";
@@ -39,8 +39,8 @@ export default function HomePage() {
           return (b.likes || 0) - (a.likes || 0);
         case "newest":
         default: {
-          const da = a.created_at?.seconds || 0;
-          const db = b.created_at?.seconds || 0;
+          const da = a.created_at ? Date.parse(a.created_at) : 0;
+          const db = b.created_at ? Date.parse(b.created_at) : 0;
           return db - da;
         }
       }
