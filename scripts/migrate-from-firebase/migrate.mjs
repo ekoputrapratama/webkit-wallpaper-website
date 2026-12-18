@@ -10,12 +10,28 @@
 // Settings come from environment variables; see .env.example.
 
 import fs from 'node:fs';
+import path from 'node:path';
 import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 import { initializeApp, applicationDefault, cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { createClient } from '@supabase/supabase-js';
+
+// Read .env next to this script, so it works from any folder.
+const ENV_FILE = new URL('./.env', import.meta.url);
+if (fs.existsSync(ENV_FILE)) {
+  if (typeof process.loadEnvFile !== 'function') {
+    throw new Error('Node.js 20.12 or newer is needed to read .env (or run: node --env-file=.env migrate.mjs)');
+  }
+  process.loadEnvFile(ENV_FILE);
+}
+// A relative service account path is taken from this script's folder.
+const gac = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+if (gac && !path.isAbsolute(gac)) {
+  process.env.GOOGLE_APPLICATION_CREDENTIALS = fileURLToPath(new URL(gac, import.meta.url));
+}
 
 const args = process.argv.slice(2);
 const DRY = args.includes('--dry-run');
@@ -313,7 +329,19 @@ async function migrateData() {
 
 async function migrateFiles() {
   log('\n== Files ==');
-  const [files] = await fbBucket.getFiles();
+  let files;
+  try {
+    [files] = await fbBucket.getFiles();
+  } catch (e) {
+    if (e.code === 402 || e.code === 403) {
+      throw new Error(
+        `Firebase Storage refused access (${e.code}). Spark-plan projects can no longer read ` +
+          'their Cloud Storage buckets; the project has to be on the Blaze plan to copy the files. ' +
+          `Original error: ${e.message}`,
+      );
+    }
+    throw e;
+  }
   let copied = 0;
   let skipped = 0;
   let failed = 0;
