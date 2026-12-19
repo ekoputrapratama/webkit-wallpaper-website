@@ -56,22 +56,27 @@ service cloud.firestore {
 
     // --- Users collection ---
     match /users/{userId} {
-      // Anyone can read user profiles (for author display)
+      // Anyone can read user profiles (for author display), so a profile must
+      // never hold an email address. Sign-in emails live in Firebase Auth only.
       allow read: if true;
 
       // Users can only create/update their own profile (document ID = auth UID)
       allow create: if isAuthenticated()
         && request.auth.uid == userId
         && request.resource.data.keys().hasAll([
-          'displayName', 'email', 'bio', 'updated_at'
+          'displayName', 'bio', 'updated_at'
         ])
+        && !('email' in request.resource.data)
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() > 0
-        && request.resource.data.displayName.size() <= 100
-        && request.resource.data.email is string;
+        && request.resource.data.displayName.size() <= 100;
 
+      // No new email may be written. A profile that still has an old one can be
+      // updated until scripts/remove-profile-emails.mjs clears it.
       allow update: if isAuthenticated()
-        && request.auth.uid == userId;
+        && request.auth.uid == userId
+        && (!('email' in request.resource.data)
+            || ('email' in resource.data && request.resource.data.email == resource.data.email));
 
       // No delete allowed - profiles are permanent
       allow delete: if false;

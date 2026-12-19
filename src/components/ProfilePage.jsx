@@ -80,7 +80,6 @@ export default function ProfilePage() {
     setStatus(null);
     try {
       await updateAuthEmail(newEmail, currentPassword);
-      await saveProfile(user.uid, { email: newEmail });
       setEmail(newEmail);
       setCurrentPassword("");
       setStatus({ ok: true, msg: "Email updated." });

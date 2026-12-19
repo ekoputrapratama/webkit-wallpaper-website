@@ -23,7 +23,7 @@ export default function CommentsSection({ themeId, user }) {
       const profile = await getProfile(user.uid);
       const id = await addComment(themeId, {
         uid: user.uid,
-        author: profile?.displayName || user.displayName || user.email,
+        author: profile?.displayName || user.displayName || "Anonymous",
         text: text.trim(),
         avatarURL: profile?.photoURL || "",
       });
@@ -32,7 +32,7 @@ export default function CommentsSection({ themeId, user }) {
         {
           id,
           uid: user.uid,
-          author: profile?.displayName || user.displayName || user.email,
+          author: profile?.displayName || user.displayName || "Anonymous",
           text: text.trim(),
           avatarURL: profile?.photoURL || "",
           created_at: new Date(),
