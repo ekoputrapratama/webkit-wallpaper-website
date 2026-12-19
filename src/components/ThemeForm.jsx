@@ -30,7 +30,7 @@ export default function ThemeForm({ user, onSubmitted, themeId }) {
   useEffect(() => {
     if (!user) return;
     getProfile(user.uid).then((p) => {
-      setAuthorName(p?.displayName || user.displayName || user.email || "");
+      setAuthorName(p?.displayName || user.displayName || "");
     });
   }, [user]);
 

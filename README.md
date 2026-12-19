@@ -99,13 +99,27 @@ Sensible Firestore security rules are included in `firestore.rules`:
 
 - Wallpapers are publicly readable; only their owner can edit/delete them
 - Any authenticated user can increment the download counter (nothing else)
-- Users can only create/update their own profile document
+- Users can only create/update their own profile document, and a profile can't hold an email address (profiles are public; sign-in emails stay in Firebase Authentication)
 - Likes and comments are owner-only for writes, public for reads
 
 Deploy the rules with:
 
 ```sh
 npx firebase deploy --only firestore:rules --project <project-id>
+```
+
+### Removing emails from older profiles
+
+Profiles made before this change stored the user's email, and a few themes or
+comments may use an email as their author name. `scripts/remove-profile-emails.mjs`
+removes them. It needs a service account key for the project (Firebase console,
+*Project settings → Service accounts → Generate new private key*):
+
+```sh
+npm install
+export GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
+node scripts/remove-profile-emails.mjs           # lists what it would change
+node scripts/remove-profile-emails.mjs --apply   # makes the changes
 ```
 
 ## Creating a Theme

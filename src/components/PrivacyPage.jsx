@@ -53,10 +53,9 @@ export default function PrivacyPage() {
           to us.
         </li>
         <li>
-          <strong>What other people can see:</strong> your profile, the themes you
-          submit, your comments and your likes are public. Your profile record, including
-          the email address in it, can be read by anyone who asks the site's database for
-          it, so only register with an email address you're comfortable sharing.
+          <strong>What other people can see:</strong> your display name, bio, profile
+          picture, the themes you submit, your comments and your likes are public. Your
+          email address is never shown to other people.
         </li>
         <li>
           <strong>Analytics:</strong> the site uses Google Analytics to count page views

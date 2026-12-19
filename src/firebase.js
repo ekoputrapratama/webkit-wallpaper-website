@@ -56,7 +56,8 @@ export async function register(email, password, displayName) {
   if (displayName) {
     await updateProfile(cred.user, { displayName });
   }
-  await saveProfile(cred.user.uid, { displayName, email, bio: "" });
+  // The profile is public, so it never holds the email address.
+  await saveProfile(cred.user.uid, { displayName, bio: "" });
   return cred.user;
 }
 
@@ -303,10 +304,10 @@ export async function fetchPopularAuthors(limit = 12) {
 
   const authors = usersSnap.docs
     .map((d) => ({ uid: d.id, ...d.data() }))
-    .filter((u) => u.displayName || u.email)
+    .filter((u) => u.displayName)
     .map((u) => ({
       uid: u.uid || u.id,
-      displayName: u.displayName || u.email || "Unknown",
+      displayName: u.displayName,
       photoURL: u.photoURL || "",
       bio: u.bio || "",
       themeCount: themeCounts.get(u.uid || u.id) || 0,
