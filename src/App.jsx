@@ -1,5 +1,5 @@
 import React from "react";
-import { Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, Link, useParams, useLocation } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import { initAnalytics, trackPageView } from "./analytics";
 import BackgroundCanvas from "./components/BackgroundCanvas";
@@ -12,6 +12,7 @@ import ProfilePage from "./components/ProfilePage";
 import AuthorProfile from "./components/AuthorProfile";
 import LoginPage from "./components/LoginPage";
 import RegisterPage from "./components/RegisterPage";
+import PrivacyPage from "./components/PrivacyPage";
 
 function NotificationBanner() {
   const [visible, setVisible] = React.useState(
@@ -77,6 +78,7 @@ export default function App() {
           <Route path="/author/:uid" element={<AuthorProfile />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
           <Route
             path="/submit"
             element={
@@ -112,6 +114,9 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      <footer className="site-footer">
+        <Link to="/privacy">Privacy Policy</Link>
+      </footer>
       </div>
     </>
   );
